@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* STYLE  : 테크·다크 — 방송국 전광판. 큰 숫자와 큰 글씨 하나로 승부
-   COLOUR : 남색 #070c22(기본) + 라임 #c8ff2e(포인트) + 흰색/회청색. 빨강은 탈락·부정출발에만
+   COLOUR : 남색 #070c22(기본) + 블루 #22c3f5(포인트, AXLEON 그라데이션 끝색) + 브랜드 블루 #2639e4(CLUSH 로고) + 흰색/회청색. 빨강은 탈락·부정출발에만
    TYPE   : Pretendard 900(제목, 숫자) + Pretendard 500(본문)
    POINT  : 게임 소개 화면 오른쪽의 거대한 외곽선 게임 번호 */
-:root{--bg:#070c22;--bg2:#0e1638;--panel:#111a40;--lime:#c8ff2e;--ink:#f4f6ff;--dim:#8f9bc7;--line:rgba(200,214,255,.14);--warn:#ff4d5e;--mint:var(--lime);--snow:var(--ink);--red:var(--warn)}
+:root{--bg:#070c22;--bg2:#0e1638;--panel:#111a40;--lime:#22c3f5;--brand:#2639e4;--ink:#f4f6ff;--dim:#8f9bc7;--line:rgba(200,214,255,.14);--warn:#ff4d5e;--mint:var(--lime);--snow:var(--ink);--red:var(--warn)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{min-height:100%}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.5 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
@@ -21,7 +21,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none}
 .btn{min-height:48px;padding:10px 22px;border-radius:4px;background:transparent;color:var(--ink);font-weight:800;font-size:16px;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .15s,color .15s}
 .btn:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn.red{background:var(--lime);color:var(--bg);box-shadow:none}
-.btn.red:hover{background:#dbff6e}
+.btn.red:hover{background:#6fd8ff}
 .btn.ghost{background:transparent}
 .btn:disabled{opacity:.4}
 :focus-visible{outline:3px solid var(--lime);outline-offset:3px}
@@ -33,7 +33,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none}
 .host{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 3vw;border-bottom:1px solid var(--line)}
 .logo{font-size:22px;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
-.logo b{background:var(--lime);color:var(--bg);padding:2px 8px;border-radius:3px;font-weight:900;letter-spacing:-.02em}
+.logo b{background:var(--brand);color:#fff;padding:2px 8px;border-radius:3px;font-weight:900;letter-spacing:-.02em}
 .pill{padding:6px 12px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:14px;white-space:nowrap;color:var(--dim);font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5a6390;margin-inline-end:8px;vertical-align:1px}
 .dot.ok{background:var(--lime);box-shadow:0 0 10px var(--lime)}.dot.bad{background:var(--warn)}
@@ -49,7 +49,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none}
 .tag::before{content:"";width:28px;height:2px;background:currentColor}
 /* 게임 소개: 왼쪽 정렬 + 오른쪽 거대한 번호 */
 .intro{position:relative;align-items:flex-start;text-align:left;padding-inline-end:28vw}
-.intro::after{content:attr(data-no);position:absolute;right:-2vw;top:50%;transform:translateY(-50%);font-weight:900;font-size:clamp(200px,34vw,620px);line-height:.8;letter-spacing:-.08em;color:transparent;-webkit-text-stroke:2px rgba(200,255,46,.55);pointer-events:none}
+.intro::after{content:attr(data-no);position:absolute;right:-2vw;top:50%;transform:translateY(-50%);font-weight:900;font-size:clamp(200px,34vw,620px);line-height:.8;letter-spacing:-.08em;color:transparent;-webkit-text-stroke:2px rgba(34,195,245,.55);pointer-events:none}
 .intro .cnt{font-size:clamp(56px,7vw,130px)}
 
 .lobby{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:5vw;align-items:center}
@@ -140,8 +140,8 @@ details.set summary{cursor:pointer;color:var(--dim);font-weight:700}
 .choice.sel{background:var(--lime);color:var(--bg);box-shadow:none}.choice.sel::before{color:var(--bg)}
 .choice.dimmed{opacity:.4}
 .ptimer{font-weight:900;font-size:44px;letter-spacing:-.04em;color:var(--lime);font-variant-numeric:tabular-nums;line-height:1}
-.tap{width:100%;min-height:46svh;border-radius:8px;margin:0 auto;background:var(--lime);color:var(--bg);font-weight:900;letter-spacing:-.05em;font-size:clamp(48px,16vw,76px);box-shadow:0 10px 0 #7fa312;user-select:none;-webkit-user-select:none}
-.tap:active{transform:translateY(6px);box-shadow:0 4px 0 #7fa312}
+.tap{width:100%;min-height:46svh;border-radius:8px;margin:0 auto;background:var(--lime);color:var(--bg);font-weight:900;letter-spacing:-.05em;font-size:clamp(48px,16vw,76px);box-shadow:0 10px 0 var(--brand);user-select:none;-webkit-user-select:none}
+.tap:active{transform:translateY(6px);box-shadow:0 4px 0 var(--brand)}
 .tap:disabled{background:var(--panel);color:var(--dim);box-shadow:0 10px 0 #070c22}
 .prog{height:10px;border-radius:2px;background:var(--panel);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--lime)}
@@ -2477,7 +2477,7 @@ const now=()=>Date.now();
 const rid=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
 const store=()=>(LOCAL&&ROOM)?sessionStorage:localStorage; // 로컬 테스트: 탭마다 다른 참가자
 const ls={get(k){try{return store().getItem(k)}catch(e){return null}},set(k,v){try{store().setItem(k,v)}catch(e){}}};
-const SLED='<svg class="sled" viewBox="0 0 90 46" aria-hidden="true"><path d="M6 38h72c6 0 10-4 10-9" fill="none" stroke="#f4f6ff" stroke-width="4" stroke-linecap="round"/><path d="M12 30h60l8-20H26z" fill="#c8ff2e"/><path d="M26 10h54l-2 6H24z" fill="#070c22" opacity=".25"/><path d="M22 30v8M64 30v8" stroke="#f4f6ff" stroke-width="4"/></svg>';
+const SLED='<svg class="sled" viewBox="0 0 90 46" aria-hidden="true"><path d="M6 38h72c6 0 10-4 10-9" fill="none" stroke="#f4f6ff" stroke-width="4" stroke-linecap="round"/><path d="M12 30h60l8-20H26z" fill="#22c3f5"/><path d="M26 10h54l-2 6H24z" fill="#070c22" opacity=".25"/><path d="M22 30v8M64 30v8" stroke="#f4f6ff" stroke-width="4"/></svg>';
 
 /* ---------- decorative snow + confetti ---------- */
 const snowC=$('#snow'),sx=snowC.getContext('2d'),fxC=$('#fx'),fx=fxC.getContext('2d');
@@ -2485,7 +2485,7 @@ let flakes=[],bits=[];
 function size(){for(const c of [snowC,fxC]){c.width=innerWidth;c.height=innerHeight}}
 size();addEventListener('resize',size);
 for(let i=0;i<70;i++)flakes.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.0006+Math.random()*.0012,d:Math.random()*6});
-function confetti(){const cols=['#c8ff2e','#f4f6ff','#7d8cff','#c8ff2e'];for(let i=0;i<220;i++)bits.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.6,y:-20-Math.random()*200,vx:(Math.random()-.5)*7,vy:2+Math.random()*5,r:Math.random()*6.3,s:6+Math.random()*8,c:cols[i%4]})}
+function confetti(){const cols=['#22c3f5','#f4f6ff','#2639e4','#22c3f5','#7d8cff'];for(let i=0;i<220;i++)bits.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.6,y:-20-Math.random()*200,vx:(Math.random()-.5)*7,vy:2+Math.random()*5,r:Math.random()*6.3,s:6+Math.random()*8,c:cols[i%4]})}
 (function loop(){
   sx.clearRect(0,0,snowC.width,snowC.height);sx.fillStyle='rgba(220,228,255,.5)';
   for(const f of flakes){f.y+=f.v;f.d+=.01;if(f.y>1.02)f.y=-.02;sx.beginPath();sx.arc((f.x+Math.sin(f.d)*.01)*snowC.width,f.y*snowC.height,f.r,0,7);sx.fill()}
@@ -2611,7 +2611,7 @@ function host(){
     else if(v.s==='num')go(500+Math.random()*12000,{t:'num',v:1+Math.floor(Math.random()**1.5*v.max)});
     else if(v.s==='stop'){const ms=10000+(Math.random()-.5)*2600;go(v.startIn+ms,{t:'stop',ms})}
     else if(v.s==='react'){const foul=Math.random()<.06;setTimeout(()=>act(p,{t:'react',ms:foul?-1:180+Math.random()*320}),v.startIn+v.delay+(foul?-400:250))}
-    else if(v.s==='race'){const rate=5+Math.random()*8,t0=now()+v.startIn;const iv=setInterval(()=>{if(now()<t0)return;const n=Math.round((now()-t0)/1000*rate);act(p,{t:'tap',n});if(n>=v.goal||game!=='race'||R.ph==='done')clearInterval(iv)},250)}
+    else if(v.s==='race'){const rate=5+Math.random()*8,t0=now()+v.startIn;const iv=setInterval(()=>{if(now()<t0)return;const n=Math.round((now()-t0)/1000*rate);act(p,n>=v.goal?{t:'tap',n,ms:now()-t0}:{t:'tap',n});if(n>=v.goal||game!=='race'||R.ph==='done')clearInterval(iv)},250)}
   }
 
   /* ---------- games ---------- */
@@ -2667,12 +2667,12 @@ function host(){
     race:{
       name:'썰매 연타 레이스',
       start(){R.ph='intro'},
-      ready(){R.n++;R.ph='count';R.goAt=now()+3500;R.fin=[];for(const p of P.values()){p.taps=0;p.rank=0;p.tl=0;p.vx=0}pushAll();render();later(3500,()=>{R.ph='go';render();later(30000,()=>GAMES.race.end())})},
+      ready(){R.n++;R.ph='count';R.goAt=now()+3500;R.fin=[];for(const p of P.values()){p.taps=0;p.rank=0;p.fms=0;p.tl=0;p.vx=0}pushAll();render();later(3500,()=>{R.ph='go';render();later(30000,()=>GAMES.race.end())})},
       end(){if(R.ph!=='go'&&R.ph!=='count')return;clearTimeout(tmr);R.ph='done';pushAll();render();if(R.fin.length)confetti()},
       view(p){
         if(R.ph==='intro')return msgV('ri','썰매 연타 레이스','신호가 뜨면 버튼을 미친 듯이 연타!');
         if(R.ph==='done')return p.rank?msgV('rd'+R.n,`${p.rank}등 골인!`,p.rank<=3?'경품 받으러 나오세요!':'아쉽게 시상대는 놓쳤어요'):msgV('rd'+R.n,'레이스 종료',`${p.taps||0} / ${cfg.goal}번 탭`);
-        if(p.rank)return msgV('rf'+R.n,`${p.rank}등 골인!`,'다른 사람들을 기다리는 중…');
+        if(p.rank)return msgV('rf'+R.n,'골인!',`기록 ${(p.fms/1000).toFixed(2)}초 · 순위는 레이스가 끝나면 발표해요`);
         return {s:'race',k:'race'+R.n,goal:cfg.goal,startIn:R.goAt-now()};
       },
       act(p,m){
@@ -2680,13 +2680,19 @@ function host(){
         const t=now();if(t<R.goAt-300)return;
         const cap=Math.floor((t-R.goAt)/1000*TAP_RATE)+4;
         p.taps=Math.max(p.taps||0,Math.min(+m.n||0,cap,cfg.goal));
-        if(p.taps>=cfg.goal){R.fin.push(p);p.rank=R.fin.length;push(p);
+        if(p.taps>=cfg.goal){
+          // 골인 시간은 폰이 직접 잰 값(m.ms)을 씁니다. 속도 제한상 불가능한 값은 하한으로, 사회자 기준 경과시간보다 긴 값은 상한으로 맞춥니다.
+          const hostMs=t-R.goAt,minMs=Math.max(0,(cfg.goal-3)/TAP_RATE*1000);
+          let ms=+m.ms;if(!(ms>0))ms=hostMs;
+          p.fms=Math.min(Math.max(ms,minMs),Math.max(hostMs,minMs));
+          R.fin.push(p);R.fin.sort((a,b)=>a.fms-b.fms); // 같은 기록이면 먼저 도착한 순서 유지
+          R.fin.forEach((q,i)=>q.rank=i+1);push(p);
           const left=online().filter(q=>!q.rank).length;
           if(R.fin.length===10||!left)later(2500,()=>GAMES.race.end())}
       },
       stage(){
         if(R.ph==='intro')return [`<div class="center intro" data-no="02"><span class="tag">GAME 02</span><h1 class="disp huge">썰매 연타 레이스</h1><p class="lead">신호가 뜨면 폰 버튼을 <b>미친 듯이 연타!</b><br>먼저 <b>${cfg.goal}번</b> 채운 순서대로 골인</p></div>`,btn('출발 준비','race.ready',1)];
-        if(R.ph==='done'){const f=R.fin;return [`<div class="center"><span class="tag">레이스 결과</span></div>${podium(f.slice(0,3).map(p=>({name:p.name,sub:''})))}<div class="rest">${f.slice(3,10).map((p,i)=>`<span>${i+4}등 ${esc(p.name)}</span>`).join('')}</div>`,btn('다시 하기','race.ready',1)+btn('로비로','lobby')]}
+        if(R.ph==='done'){const f=R.fin;return [`<div class="center"><span class="tag">레이스 결과</span></div>${podium(f.slice(0,3).map(p=>({name:p.name,sub:(p.fms/1000).toFixed(2)+'초'})))}<div class="rest">${f.slice(3,10).map((p,i)=>`<span>${i+4}등 ${esc(p.name)} · ${(p.fms/1000).toFixed(2)}초</span>`).join('')}</div>`,btn('다시 하기','race.ready',1)+btn('로비로','lobby')]}
         return [`<div class="qhead"><span class="tag">결승선까지 ${cfg.goal}번!</span><span class="disp big"><span data-fin>0</span>명 골인</span></div><div class="lanes" id="lanes"></div><div class="pack"><div class="packhd"><span>전체 레이스</span><span data-pack></span></div><div class="pfig"><canvas id="packc"></canvas></div></div>`+(R.ph==='count'?`<div class="overlay" data-count="${R.goAt}"></div>`:''),btn('레이스 종료','race.end')];
       }
     },
@@ -2831,7 +2837,7 @@ function host(){
       const ps=online();let fin=0,sum=0;
       for(const p of ps){const tg=Math.min(1,(p.taps||0)/cfg.goal);p.vx=(p.vx||0)+(tg-(p.vx||0))*.12;if(p.jy==null)p.jy=Math.random();sum+=tg;
         const x=6+p.vx*(W-18),y=6+p.jy*(H-12);
-        if(p.rank){fin++;c.fillStyle='#c8ff2e';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+        if(p.rank){fin++;c.fillStyle='#22c3f5';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
         else{c.fillStyle='rgba(244,246,255,.8)';c.beginPath();c.arc(x,y,3.6,0,7);c.fill()}}
       const e=$('[data-pack]');if(e)e.textContent=`${ps.length}명 질주 중 · 평균 ${ps.length?Math.round(sum/ps.length*100):0}%`;
     }
@@ -2894,14 +2900,14 @@ function player(){
       return;
     }
     if(v.s==='race'){
-      const t0=now()+v.startIn;let n=0,sent=0;
+      const t0=now()+v.startIn;let n=0,sent=0,fms=0;
       pm.innerHTML=`<h1 class="disp" id="rs">준비…</h1><button class="tap" id="tp" disabled>연타!</button><div class="prog"><i id="pg"></i></div><p id="rn">0 / ${v.goal}</p>`;
       const tp=$('#tp'),pg=$('#pg'),rn=$('#rn');
       let lastSend=0;
-      const flush=()=>{const t=now();if(n!==sent||(n>=v.goal&&t-lastSend>600)){sent=n;lastSend=t;tx.send({t:'tap',n})}}; // 골인 확인될 때까지 재전송
+      const flush=()=>{const t=now();if(n!==sent||(n>=v.goal&&t-lastSend>600)){sent=n;lastSend=t;tx.send(fms?{t:'tap',n,ms:fms}:{t:'tap',n})}}; // 골인 확인될 때까지 재전송
       const hit=e=>{e.preventDefault();if(tp.disabled||n>=v.goal)return;
         if(n>=Math.floor((now()-t0)/1000*TAP_RATE)+3){$('#rs').textContent='너무 빨라요!';return}
-        n++;if(n%5===0&&$('#rs').textContent!=='GO! 연타!')$('#rs').textContent='GO! 연타!';pg.style.width=n/v.goal*100+'%';rn.textContent=`${n} / ${v.goal}`;if(navigator.vibrate&&n%10===0)try{navigator.vibrate(8)}catch(x){};if(n>=v.goal){flush();tp.disabled=true;$('#rs').textContent='골인!'}};
+        n++;if(n%5===0&&$('#rs').textContent!=='GO! 연타!')$('#rs').textContent='GO! 연타!';pg.style.width=n/v.goal*100+'%';rn.textContent=`${n} / ${v.goal}`;if(navigator.vibrate&&n%10===0)try{navigator.vibrate(8)}catch(x){};if(n>=v.goal){fms=Math.round(now()-t0);flush();tp.disabled=true;$('#rs').textContent='골인! '+(fms/1000).toFixed(2)+'초'}};
       tp.addEventListener('pointerdown',hit);tp.addEventListener('contextmenu',e=>e.preventDefault());
       timers.push(setInterval(()=>{const r=t0-now();if(r>0){$('#rs').textContent=Math.ceil(r/1000)+'';return}if(tp.disabled&&n<v.goal){tp.disabled=false;$('#rs').textContent='GO! 연타!'}flush()},150));
       return;
