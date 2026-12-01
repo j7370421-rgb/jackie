@@ -157,23 +157,27 @@ details.set summary{cursor:pointer;color:var(--dim);font-weight:700}
 </head>
 <body>
    <!-- 비밀번호 잠금 시작 -->
-<div id="pw-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#111827; color:#ffffff; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:99999; font-family:sans-serif;">
+<div id="pw-overlay" style="position:fixed; inset:0; width:100vw; height:100vh; background:#111827; color:#ffffff; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:2147483647; pointer-events:auto; font-family:sans-serif;">
   <h2 style="margin-bottom:16px; font-size:20px;">접근 암호를 입력하세요</h2>
-  <div style="display:flex; gap:8px;">
-    <input type="password" id="pw-input" placeholder="비밀번호 입력" onkeyup="if(window.event.keyCode==13){checkPw()}" style="padding:10px 14px; border-radius:6px; border:none; font-size:15px; outline:none;" />
-    <button onclick="checkPw()" style="padding:10px 18px; border-radius:6px; border:none; background:#3b82f6; color:white; font-size:15px; cursor:pointer; font-weight:bold;">확인</button>
+  <div style="display:flex; gap:8px; position:relative; z-index:2147483647;">
+    <input type="password" id="pw-input" autofocus placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter'){checkPw()}" style="padding:10px 14px; border-radius:6px; border:none; font-size:15px; outline:none; color:#000000; background:#ffffff; pointer-events:auto;" />
+    <button type="button" onclick="checkPw()" style="padding:10px 18px; border-radius:6px; border:none; background:#3b82f6; color:white; font-size:15px; cursor:pointer; font-weight:bold; pointer-events:auto;">확인</button>
   </div>
   <p id="pw-error" style="color:#f87171; margin-top:10px; font-size:13px; display:none;">비밀번호가 일치하지 않습니다.</p>
 </div>
 
 <script>
-  // 이미 인증한 브라우저(탭)에서는 새로고침해도 다시 묻지 않음
-  if (sessionStorage.getItem("page_unlocked") === "true") {
-    document.getElementById("pw-overlay").style.display = "none";
-  }
+  window.addEventListener("DOMContentLoaded", function() {
+    const inputEl = document.getElementById("pw-input");
+    if (sessionStorage.getItem("page_unlocked") === "true") {
+      document.getElementById("pw-overlay").style.display = "none";
+    } else if (inputEl) {
+      inputEl.focus();
+    }
+  });
 
   function checkPw() {
-    const correctPw = "0000"; // 여기를 원하는 비밀번호로 수정하세요
+    const correctPw = "원하는비밀번호"; // 여기를 원하는 비밀번호로 수정하세요
     const inputVal = document.getElementById("pw-input").value;
     
     if (inputVal === correctPw) {
