@@ -124,6 +124,9 @@ details.set summary{cursor:pointer;color:var(--dim);font-weight:700}
 .rope .knot{position:absolute;top:50%;left:50%;width:22px;height:58%;transform:translate(-50%,-50%);background:var(--lime);border-radius:4px;box-shadow:0 0 28px var(--lime)}
 .tteam{font-weight:900;font-size:24px;letter-spacing:.04em;text-align:center}.tteam.c{color:#9aa8ff}.tteam.x{color:var(--lime)}
 .tap.tugb{text-align:center}
+html,body{overscroll-behavior:none}
+.ply{overscroll-behavior:none}
+.tap{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tap.tugb.c{background:var(--brand);color:#fff;box-shadow:0 10px 0 #16238f}
 .tap.tugb.x{background:linear-gradient(160deg,#2a5cf0,#22c3f5);color:#fff;box-shadow:0 10px 0 #0b6f99}
 @media (prefers-reduced-motion:reduce){.rail{animation:none}}
@@ -302,6 +305,12 @@ details.set{background:var(--glass);border:1px solid rgba(255,255,255,.08);borde
 .pd.p1 .blk::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ba),transparent 0 64%,rgba(255,211,107,0) 66%,#ffd36b 82%,#fff7dc 90%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 4.5s linear infinite}
 @keyframes beam{to{--ba:360deg}}
 .pd.p1 .nm{color:var(--gold)}
+.pd.gold .blk{background:linear-gradient(to bottom,rgba(255,211,107,.30),rgba(255,211,107,.06));border-color:rgba(255,211,107,.4);color:var(--gold)}.pd.gold .nm{color:var(--gold)}
+.aw5{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 1.4vw;margin-top:2.2vh}
+.aw{min-width:min(30vw,420px);display:flex;align-items:center;gap:1.2vw;padding:1.4vh 1.6vw;border-radius:18px;background:linear-gradient(to bottom,rgba(125,155,255,.24),rgba(61,107,255,.08));border:1px solid rgba(125,155,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.aw b{font:400 clamp(26px,2.6vw,50px) "Do Hyeon",sans-serif;color:var(--lime)}
+.aw .nm{font:400 clamp(26px,2.6vw,50px) "Do Hyeon",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw .pt{margin-left:auto;color:var(--dim);font-weight:700;font-size:clamp(14px,1.2vw,22px);white-space:nowrap}
 .rest>span{background:var(--glass);border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:4px 14px}
 .rest{gap:8px 10px}
 
@@ -2896,7 +2905,7 @@ function host(){
     bline:+ls.get('yg_bline')||3, tugSec:+ls.get('yg_tug')||30, tugGap:40
   };
   // 누적 점수 (노트북 localStorage에 저장 → 새로고침해도 유지)
-  const SID=rid(4),PTS=[30,20,10],AW=new Map();
+  const SID=rid(4),PTS=[30,20,10],AW=new Map(),ALIAS={};
   let SC={};try{SC=JSON.parse(ls.get('yg_score')||'{}')||{}}catch(e){SC={}}
   const saveScores=()=>ls.set('yg_score',JSON.stringify(SC));
   function award(key,list){ // 같은 key로 다시 부르면 이전 지급분을 되돌리고 새로 지급
@@ -2919,10 +2928,16 @@ function host(){
   function onMsg(cid,m){
     if(!m||typeof m!=='object')return;
     if(m.t==='join'){
-      const pid=String(m.pid||'').slice(0,24);if(!pid)return;
-      let p=P.get(pid);
+      const raw=String(m.pid||'').slice(0,24);if(!raw)return;
+      const nm=String(m.name||'').trim().slice(0,10)||'익명';
+      let pid=ALIAS[raw]||raw,p=P.get(pid);
+      if(!p){ // 처음 보는 번호: 접속이 끊긴 같은 이름 참가자가 있으면 그 사람이 다시 들어온 것으로 보고 이어 붙임 (점수·생존 유지)
+        const old=[...P.values()].find(q=>!q.bot&&!q.online&&q.name===nm);
+        if(old){pid=old.pid;p=old;ALIAS[raw]=pid}
+        else{const sid=Object.keys(SC).find(k=>SC[k].name===nm&&!P.has(k));if(sid){pid=sid;ALIAS[raw]=sid}}
+      }
       if(!p){p={pid,alive:false};P.set(pid,p)}
-      p.name=String(m.name||'').trim().slice(0,10)||'익명';p.cid=cid;p.online=true;byC.set(cid,pid);if(SC[pid]&&SC[pid].name!==p.name){SC[pid].name=p.name;saveScores()}
+      p.name=nm;p.cid=cid;p.online=true;byC.set(cid,pid);if(SC[pid]&&SC[pid].name!==p.name){SC[pid].name=p.name;saveScores()}
       push(p);renderSoon();return;
     }
     const p=P.get(byC.get(cid));if(p)act(p,m);
@@ -3216,11 +3231,12 @@ function host(){
       start(){LG.confirm=false;LG.v++},
       rows(){const r=Object.entries(SC).map(([pid,x])=>({pid,name:x.name,s:x.s})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);let rk=0;r.forEach((x,i)=>{if(!i||x.s!==r[i-1].s)rk=i+1;x.rk=rk});return r},
       reset(){if(!LG.confirm){LG.confirm=true;render();return}for(const k of Object.keys(SC))delete SC[k];AW.clear();saveScores();LG.confirm=false;LG.v++;pushAll();render()},
-      view(p){const r=GAMES.league.rows(),x=r.find(x=>x.pid===p.pid);return x?msgV('lg'+LG.v+'_'+x.rk+'_'+x.s,`종합 ${x.rk}등`,`내 점수 ${x.s}점 · 큰 화면을 봐 주세요`):msgV('lg'+LG.v+'_0','종합 순위 발표','아직 점수가 없어요 · 다음 게임에서 노려 보세요!')},
+      view(p){const r=GAMES.league.rows(),x=r.find(x=>x.pid===p.pid);return x?(x.rk<=5?msgV('lg'+LG.v+'_'+x.rk+'_'+x.s,`종합 ${r.filter(y=>y.rk===x.rk).length>1?'공동 ':''}${x.rk}등!`,`시상 대상이에요! 앞으로 나와 주세요 · ${x.s}점`):msgV('lg'+LG.v+'_'+x.rk+'_'+x.s,`종합 ${x.rk}등`,`내 점수 ${x.s}점 · 큰 화면을 봐 주세요`)):msgV('lg'+LG.v+'_0','종합 순위 발표','아직 점수가 없어요 · 다음 게임에서 노려 보세요!')},
       stage(){
         const r=GAMES.league.rows();
-        const body=r.length?`${podium(r.slice(0,3).map(x=>({name:x.name,pts:x.s})))}<div class="rest">${r.slice(3,10).map(x=>`<span>${x.rk}등 ${esc(x.name)} · <span data-roll="${x.s}" data-rk="r${esc(x.pid)}">0</span>점</span>`).join('')}</div>`:'<p class="lead center">아직 점수가 없어요. 게임을 하면 1~3등에게 점수가 쌓여요.</p>';
-        return [`<div class="center"><span class="tag">종합 순위 · 참가 ${r.length}명 득점</span><p class="dim" style="margin-top:1vh;font-weight:700">각 게임 1·2·3등 30·20·10점 · 생존 게임 최종 3명 이내 30점 · 줄다리기 우승팀 10점</p></div>${body}`,
+        const cnt={};r.forEach(x=>cnt[x.rk]=(cnt[x.rk]||0)+1);const aw=r.slice(3).filter(x=>x.rk<=5),rest=r.slice(3+aw.length,10); // 4·5등도 시상 (동점이면 함께)
+        const body=r.length?`${podium(r.slice(0,3).map(x=>({name:x.name,pts:x.s,rk:x.rk})))}${aw.length?`<div class="aw5">${aw.map(x=>`<div class="aw"><b>${cnt[x.rk]>1?'공동 ':''}${x.rk}등</b><span class="nm">${esc(x.name)}</span><span class="pt"><span data-roll="${x.s}" data-rk="a${esc(x.pid)}">0</span>점</span></div>`).join('')}</div>`:''}<div class="rest">${rest.map(x=>`<span>${x.rk}등 ${esc(x.name)} · <span data-roll="${x.s}" data-rk="r${esc(x.pid)}">0</span>점</span>`).join('')}</div>`:'<p class="lead center">아직 점수가 없어요. 게임을 하면 1~3등에게 점수가 쌓여요.</p>';
+        return [`<div class="center"><span class="tag">종합 순위 · 1~5등 시상 · 참가 ${r.length}명 득점</span><p class="dim" style="margin-top:1vh;font-weight:700">각 게임 1·2·3등 30·20·10점 · 생존 게임 최종 3명 이내 30점 · 줄다리기 우승팀 10점</p></div>${body}`,
           btn('로비로','lobby',1)+btn(LG.confirm?'한 번 더 누르면 점수 초기화':'점수 초기화','league.reset')];
       }
     }
@@ -3229,7 +3245,7 @@ function host(){
 
   /* ---------- host rendering ---------- */
   const btn=(label,action,primary)=>`<button class="btn ${primary?'red':'ghost'}" data-a="${action}" ${primary?'data-primary':''}>${label}</button>`;
-  const podium=list=>{const o=[list[1],list[0],list[2]],cls=['p2','p1','p3'],num=[2,1,3];return `<div class="podium">${o.map((x,i)=>`<div class="pd ${cls[i]}"><div class="nm">${x?esc(x.name):'—'}</div><div class="sub">${x?(x.pts!=null?`<span data-roll="${x.pts}" data-rk="pd${i}${esc(x.name)}">0</span>점`:esc(x.sub)):''}</div><div class="blk">${num[i]}</div></div>`).join('')}</div>`};
+  const podium=list=>{const o=[list[1],list[0],list[2]],cls=['p2','p1','p3'],num=[2,1,3];return `<div class="podium">${o.map((x,i)=>`<div class="pd ${cls[i]} ${x&&x.rk===1?'gold':''}"><div class="nm">${x?esc(x.name):'—'}</div><div class="sub">${x?(x.pts!=null?`<span data-roll="${x.pts}" data-rk="pd${i}${esc(x.name)}">0</span>점`:esc(x.sub)):''}</div><div class="blk">${x&&x.rk?x.rk:num[i]}</div></div>`).join('')}</div>`};
   const ROLLV={};
   function rollAll(){
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3339,7 +3355,13 @@ function host(){
 
 /* ======================= PLAYER ======================= */
 function player(){
-  let pid=ls.get('yg_pid');if(!pid){pid='p'+rid(12);ls.set('yg_pid',pid)}
+  // 개인 번호: 저장소 세 곳에 같이 저장 (브라우저가 하나를 지워도 같은 사람으로 인식)
+  const ck=k=>{try{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}catch(e){return null}};
+  const ss=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+  let pid=ls.get('yg_pid')||(LOCAL?null:(ss('yg_pid')||ck('yg_pid')));if(!pid)pid='p'+rid(12);
+  ls.set('yg_pid',pid);if(!LOCAL){try{sessionStorage.setItem('yg_pid',pid)}catch(e){}try{document.cookie='yg_pid='+pid+';max-age=172800;path=/;SameSite=Lax'}catch(e){}}
+  // 연타 중 화면이 끌려 내려가며 새로고침되지 않게: 연타 버튼 위와 레이스·줄다리기 중에는 끌기 막기
+  document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.tap')||(cur&&(cur.s==='race'||cur.s==='tug')))e.preventDefault()},{passive:false});
   let name=ls.get('yg_name')||'',joined=false,status='…',cur=null,timers=[];
   const clear=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]};
   const tx=playerTransport(ROOM,{status:s=>{status=s;bar();if(s==='ok'&&joined)tx.send({t:'join',pid,name})},msg:m=>{if(m&&m.t==='v')show(m.v)}});
@@ -3355,7 +3377,7 @@ function player(){
     if(cur&&cur.k===v.k)return; // same screen: keep local state
     cur=v;clear();const pm=$('#pm');
     if(v.s==='msg'){pm.innerHTML=`<h1 class="disp">${esc(v.title)}</h1><p>${esc(v.sub||'')}</p>`;
-      const t=v.title||'',bad=/^탈락|부정출발|졌어요|준우승/.test(t),good=!bad&&/^\d+등|공동|생존|정답|골인|이겼|우승|빙고!/.test(t)&&!/종료/.test(t);
+      const t=v.title||'',bad=/^탈락|부정출발|졌어요|준우승/.test(t),good=!bad&&/^\d+등|\d+등!|공동|생존|정답|골인|이겼|우승|빙고!/.test(t)&&!/종료/.test(t);
       if(good){confetti();const m=t.match(/(\d+)등/);island(m?`<b>${m[1]}등</b> ${/빙고/.test(t)?'빙고!':'축하해요!'}`:`<b>${esc(t.replace(/!.*$/,''))}!</b>`)}
       else if(bad)island(`<b>${esc(t.replace(/[!…]+$/,''))}</b>`,1);
       return}
@@ -3389,12 +3411,12 @@ function player(){
     }
     if(v.s==='tug'){
       const t0=now()+v.startIn,t1=t0+v.dur;let n=0,sent=0;
-      pm.innerHTML=`<div class="tteam ${v.team}">${v.team==='c'?'CLUSH':'AXLEON'} 팀</div><h1 class="disp" id="ts" style="text-align:center">준비…</h1><button class="tap tugb ${v.team}" id="tb" disabled>당겨!</button><p id="tn" style="text-align:center">0번 당김</p>`;
+      pm.innerHTML=`<div class="tteam ${v.team}">${v.team==='c'?'CLUSH':'AXLEON'} 팀</div><h1 class="disp" id="ts" style="text-align:center">준비…</h1><button class="tap tugb ${v.team}" id="tb" disabled>연타!</button><p id="tn" style="text-align:center">0번 연타</p>`;
       const tb=$('#tb');
-      const hit=e=>{e.preventDefault();if(tb.disabled)return;if(n>=Math.floor((now()-t0)/1000*TAP_RATE)+3)return;n++;$('#tn').textContent=n+'번 당김';if(navigator.vibrate&&n%10===0)try{navigator.vibrate(8)}catch(x){}};
+      const hit=e=>{e.preventDefault();if(tb.disabled)return;if(n>=Math.floor((now()-t0)/1000*TAP_RATE)+3)return;n++;$('#tn').textContent=n+'번 연타';if(navigator.vibrate&&n%10===0)try{navigator.vibrate(8)}catch(x){}};
       tb.addEventListener('pointerdown',hit);tb.addEventListener('contextmenu',e=>e.preventDefault());
       timers.push(setInterval(()=>{const t=now();if(t<t0){$('#ts').textContent=Math.ceil((t0-t)/1000);return}
-        if(t>t1+300){if(!tb.disabled){tb.disabled=true;$('#ts').textContent='끝!'}}else if(tb.disabled){tb.disabled=false;$('#ts').textContent='당겨!!'}
+        if(t>t1+300){if(!tb.disabled){tb.disabled=true;$('#ts').textContent='끝!'}}else if(tb.disabled){tb.disabled=false;$('#ts').textContent='연타!!'}
         if(n!==sent){sent=n;tx.send({t:'pull',n})}},150));
       return;
     }
